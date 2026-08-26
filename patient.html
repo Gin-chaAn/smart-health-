@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Dashboard | Smart Health MVP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="bg-slate-900 text-gray-100 min-h-screen font-sans">
+  <!-- Navbar -->
+  <nav class="bg-slate-800 p-4 flex justify-between items-center shadow-md">
+    <h1 class="text-2xl font-bold text-blue-400">🩺 Smart Health – Patient Dashboard</h1>
+    <a href="index.html" onclick="logout()" class="text-gray-300 hover:text-blue-400">Logout</a>
+  </nav>
+
+  <main class="p-6 max-w-5xl mx-auto">
+    <h2 id="patientName" class="text-2xl font-bold text-blue-300 mb-6">Welcome, Patient</h2>
+
+    <!-- Patient Info Cards -->
+    <div class="grid md:grid-cols-2 gap-6 mb-8">
+      <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700">
+        <h3 class="text-xl font-semibold text-blue-300 mb-2">Bio Data</h3>
+        <p>Age: 32 | Height: 172 cm | Weight: 68 kg | BMI: 23</p>
+        <p>BP: 128/84 | Sugar: 104 mg/dL | WBC: 6400</p>
+      </div>
+
+      <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700">
+        <h3 class="text-xl font-semibold text-blue-300 mb-2">Medicine Schedule (Today)</h3>
+        <ul class="list-disc ml-6 text-sm">
+          <li>Morning – Metformin 500mg</li>
+          <li>Afternoon – Vitamin D supplement</li>
+          <li>Night – Blood pressure tablet</li>
+        </ul>
+      </div>
+
+      <!-- Medical History with Popup Trigger -->
+      <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700">
+        <div class="flex justify-between items-center">
+          <h3 class="text-xl font-semibold text-blue-300 mb-2">Medical History</h3>
+          <button onclick="openHistory()" class="text-sm text-blue-400 hover:text-blue-300 underline">View All</button>
+        </div>
+        <p>Chronic Disease: Mild Diabetes</p>
+        <p>Recent Visit: 20 Oct 2025</p>
+        <p>Lab Results: All markers within safe range.</p>
+      </div>
+
+      <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700">
+        <h3 class="text-xl font-semibold text-blue-300 mb-2">AI Health Summary</h3>
+        <p class="text-gray-300">Blood sugar slightly elevated; maintain diet and hydration.</p>
+      </div>
+    </div>
+
+    <!-- 📈 Weekly Health Score Graph -->
+    <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-lg mb-8">
+      <h3 class="text-xl font-semibold text-blue-300 mb-4">📈 Weekly Health Score</h3>
+      <canvas id="healthChart" width="400" height="200"></canvas>
+    </div>
+
+    <!-- 💡 Insurance Recommendation -->
+    <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-lg mb-8">
+      <h3 class="text-xl font-semibold text-yellow-400 mb-2">💡 Insurance Recommendation</h3>
+      <p class="text-gray-400 italic">Coming soon... Personalized insurance suggestions based on your health profile and medical history.</p>
+    </div>
+
+    <!-- 👨‍⚕️ Contact Doctor -->
+    <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-lg">
+      <h3 class="text-xl font-semibold text-blue-300 mb-3">👨‍⚕️ Contact Your Doctor</h3>
+      <div class="flex flex-wrap gap-3">
+        <button onclick="openContact()" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg">💬 Message Doctor</button>
+        <button onclick="openReschedule()" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg">🕒 Reschedule Appointment</button>
+        <button onclick="requestReport()" class="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg">📋 Request Report</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 🔹 Medical History Popup -->
+  <div id="historyPopup" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
+    <div class="bg-slate-800 p-6 rounded-xl w-[90%] max-w-lg border border-slate-700 max-h-[80vh] overflow-y-auto">
+      <h3 class="text-lg font-semibold text-blue-400 mb-3">🩺 Complete Medical History</h3>
+      <ul class="space-y-2 text-sm text-gray-300">
+        <li><strong>1.</strong> Jan 2024 – General Checkup – Routine blood test.</li>
+        <li><strong>2.</strong> Feb 2024 – Diabetes Follow-up – Adjusted insulin dose.</li>
+        <li><strong>3.</strong> Mar 2024 – Dental Cleaning – Preventive care.</li>
+        <li><strong>4.</strong> Apr 2024 – Cardio Consultation – Mild BP elevation.</li>
+        <li><strong>5.</strong> Jun 2024 – Eye Exam – Normal findings.</li>
+        <li><strong>6.</strong> Aug 2024 – Skin Allergy – Treated with antihistamines.</li>
+        <li><strong>7.</strong> Sep 2024 – Full Body Check – Stable vitals, improved sugar control.</li>
+        <li><strong>8.</strong> Oct 2025 – Routine Follow-up – Lab results within range.</li>
+      </ul>
+      <button onclick="closeHistory()" class="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg w-full">Close</button>
+    </div>
+  </div>
+
+  <!-- 💬 Contact Popup -->
+  <div id="contactPopup" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
+    <div class="bg-slate-800 p-6 rounded-xl w-96 border border-slate-700">
+      <h3 class="text-lg font-semibold text-blue-400 mb-3">💬 Message Doctor</h3>
+      <textarea id="contactMessage" placeholder="Type your message here..." class="w-full h-24 p-2 bg-slate-700 text-gray-200 rounded-lg mb-3"></textarea>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeContact()" class="bg-gray-600 hover:bg-gray-700 px-3 py-1 rounded-lg">Cancel</button>
+        <button onclick="sendContact()" class="bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded-lg">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🕒 Reschedule Popup -->
+  <div id="reschedulePopup" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
+    <div class="bg-slate-800 p-6 rounded-xl w-96 border border-slate-700">
+      <h3 class="text-lg font-semibold text-green-400 mb-3">🕒 Reschedule Appointment</h3>
+      <label class="block text-gray-300 mb-2">Select New Date & Time</label>
+      <input id="newDate" type="date" class="w-full p-2 mb-2 bg-slate-700 text-gray-200 rounded-lg" />
+      <input id="newTime" type="time" class="w-full p-2 mb-4 bg-slate-700 text-gray-200 rounded-lg" />
+      <div class="flex justify-end gap-3">
+        <button onclick="closeReschedule()" class="bg-gray-600 hover:bg-gray-700 px-3 py-1 rounded-lg">Cancel</button>
+        <button onclick="confirmReschedule()" class="bg-green-600 hover:bg-green-700 px-3 py-1 rounded-lg">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Medical History Popup
+    function openHistory() { document.getElementById("historyPopup").classList.remove("hidden"); }
+    function closeHistory() { document.getElementById("historyPopup").classList.add("hidden"); }
+
+    // Contact Doctor
+    function openContact() { document.getElementById("contactPopup").classList.remove("hidden"); }
+    function closeContact() { document.getElementById("contactPopup").classList.add("hidden"); }
+    function sendContact() {
+      const msg = document.getElementById("contactMessage").value.trim();
+      if (!msg) return alert("Please type a message.");
+      alert("Message sent to your doctor ✅");
+      closeContact();
+    }
+
+    // Reschedule Appointment
+    function openReschedule() { document.getElementById("reschedulePopup").classList.remove("hidden"); }
+    function closeReschedule() { document.getElementById("reschedulePopup").classList.add("hidden"); }
+    function confirmReschedule() {
+      const date = document.getElementById("newDate").value;
+      const time = document.getElementById("newTime").value;
+      if (!date || !time) return alert("Select both date and time.");
+      alert(`Appointment rescheduled to ${date} at ${time} ✅`);
+      closeReschedule();
+    }
+
+    function requestReport() { alert("Report request sent to your doctor 📄"); }
+
+    // Weekly Health Score Graph
+    document.addEventListener("DOMContentLoaded", () => {
+      const ctx = document.getElementById("healthChart").getContext("2d");
+      new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+          datasets: [{
+            label: "Health Score",
+            data: [78, 82, 80, 84, 86, 89, 91],
+            borderColor: "#3b82f6",
+            backgroundColor: "rgba(59,130,246,0.2)",
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          scales: {
+            y: { ticks: { color: "#d1d5db" }, grid: { color: "#334155" } },
+            x: { ticks: { color: "#d1d5db" }, grid: { color: "#334155" } }
+          },
+          plugins: { legend: { labels: { color: "#d1d5db" } } }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doctor Dashboard | Smart Health MVP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-900 text-gray-100 min-h-screen font-sans">
+  <!-- Navbar -->
+  <nav class="bg-slate-800 p-4 flex justify-between items-center shadow-md">
+    <h1 class="text-2xl font-bold text-blue-400">🩺 Smart Health – Doctor Dashboard</h1>
+    <a href="index.html" onclick="logout()" class="text-gray-300 hover:text-blue-400">Logout</a>
+  </nav>
+
+  <main class="p-6 max-w-5xl mx-auto">
+    <h1 class="text-2xl font-bold text-blue-300 mb-4">
+      Welcome, <span id="doctorName"></span>
+    </h1>
+
+    <!-- Doctor Selector -->
+    <div class="mb-6">
+      <label class="block text-gray-400 mb-2">Select Doctor:</label>
+      <select id="doctorSelect" onchange="loadDoctorData()" class="bg-slate-800 text-gray-200 p-2 rounded-lg w-full border border-slate-700">
+        <option value="dr_meera">Dr. Meera Sharma</option>
+        <option value="dr_rohan">Dr. Rohan Malhotra</option>
+      </select>
+    </div>
+
+    <!-- AI Insights -->
+    <div id="aiSummary" class="bg-slate-800 p-6 rounded-2xl mb-6 shadow-lg border border-slate-700">
+      <h2 class="text-xl font-semibold mb-3 text-blue-300 flex items-center">
+        🤖 AI Health Insights Summary
+      </h2>
+      <div class="text-gray-300 text-sm leading-relaxed" id="aiContent">
+        <!-- AI summary will load dynamically -->
+      </div>
+    </div>
+
+    <!-- Patient Records -->
+    <div class="bg-slate-800 p-6 rounded-2xl shadow-md border border-slate-700">
+      <h2 class="text-xl font-semibold mb-4 text-blue-300">👨‍⚕️ Patient Records</h2>
+      <ul id="patientList" class="space-y-3"></ul>
+    </div>
+  </main>
+
+  <!-- Popup Modal -->
+  <div id="popup" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
+    <div class="bg-slate-800 p-6 rounded-xl w-96 shadow-lg border border-slate-700">
+      <h3 id="popupName" class="text-lg font-semibold text-blue-400 mb-3"></h3>
+      <p id="popupInfo" class="text-gray-300 text-sm mb-3"></p>
+      <div id="popupAI" class="text-gray-400 text-sm italic mb-4"></div>
+      <button onclick="closePopup()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg w-full">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const doctors = {
+      dr_meera: {
+        name: "Dr. Meera Sharma",
+        ai: `
+          <p><strong>Analyzed Biomarkers:</strong></p>
+          <ul class="list-disc list-inside mb-3 text-gray-400">
+            <li>Average BP: <span class="text-blue-400">134/88 mmHg</span></li>
+            <li>Average Blood Sugar: <span class="text-blue-400">124 mg/dl</span></li>
+            <li>WBC Count: <span class="text-blue-400">6,900 /µL</span></li>
+            <li>Fat Percentage: <span class="text-blue-400">26%</span></li>
+          </ul>
+          <p>🧠 Mild hypertension trends and moderate metabolic strain observed. Recommend low-sodium diet and regular physical activity.</p>
+        `,
+        patients: [
+          { name: "Ravi Sharma", age: 45, bp: "138/90", sugar: "128 mg/dl", heartRate: 84, issue: "Hypertension", ai: "Patient exhibits moderate hypertension. Recommend sodium reduction." },
+          { name: "Anita Patel", age: 52, bp: "120/80", sugar: "110 mg/dl", heartRate: 78, issue: "Stable", ai: "Vitals within normal range." },
+          { name: "Mohit Verma", age: 37, bp: "142/92", sugar: "132 mg/dl", heartRate: 86, issue: "High BP, Fatigue", ai: "Early hypertension risk. Suggest physical activity." },
+          { name: "Neha Gupta", age: 60, bp: "130/85", sugar: "118 mg/dl", heartRate: 80, issue: "Diabetic", ai: "Improved glucose control. Continue insulin therapy." },
+          { name: "Rajesh Singh", age: 41, bp: "125/82", sugar: "116 mg/dl", heartRate: 76, issue: "Obesity", ai: "High BMI. Suggest exercise and calorie control." }
+        ]
+      },
+      dr_rohan: {
+        name: "Dr. Rohan Malhotra",
+        ai: `
+          <p><strong>Analyzed Biomarkers:</strong></p>
+          <ul class="list-disc list-inside mb-3 text-gray-400">
+            <li>Average BP: <span class="text-blue-400">140/92 mmHg</span></li>
+            <li>Average Blood Sugar: <span class="text-blue-400">136 mg/dl</span></li>
+            <li>Average Fat: <span class="text-blue-400">29%</span></li>
+          </ul>
+          <p>🧠 Multiple patients show mild to high hypertension and metabolic risk. Recommend regular monitoring and diet review.</p>
+        `,
+        patients: [
+          { name: "Sanjay Gupta", age: 50, bp: "155/100", sugar: "190 mg/dl", heartRate: 90, issue: "Diabetic", ai: "High sugar and BP — requires tighter insulin control." },
+          { name: "Rekha Nair", age: 42, bp: "130/85", sugar: "120 mg/dl", heartRate: 82, issue: "Stable", ai: "Vitals within normal range." },
+          { name: "Manish Roy", age: 47, bp: "145/90", sugar: "160 mg/dl", heartRate: 88, issue: "BP & Sugar", ai: "Metabolic imbalance — increase water intake and exercise." },
+          { name: "Alok Sen", age: 53, bp: "135/82", sugar: "140 mg/dl", heartRate: 80, issue: "Obesity", ai: "Weight control required — suggest intermittent fasting." },
+          { name: "Neha Kapoor", age: 39, bp: "125/80", sugar: "100 mg/dl", heartRate: 75, issue: "Healthy", ai: "Stable vitals. Continue current lifestyle." }
+        ]
+      }
+    };
+
+    const doctorNameEl = document.getElementById("doctorName");
+    const patientList = document.getElementById("patientList");
+    const aiContent = document.getElementById("aiContent");
+    const popup = document.getElementById("popup");
+    const popupName = document.getElementById("popupName");
+    const popupInfo = document.getElementById("popupInfo");
+    const popupAI = document.getElementById("popupAI");
+
+    function loadDoctorData() {
+      const selected = document.getElementById("doctorSelect").value;
+      const doctor = doctors[selected];
+      doctorNameEl.textContent = doctor.name;
+      aiContent.innerHTML = doctor.ai;
+      patientList.innerHTML = "";
+
+      doctor.patients.forEach(p => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div onclick="openPopup('${p.name}', '${p.age}', '${p.bp}', '${p.sugar}', '${p.heartRate}', '${p.issue}', '${p.ai}')"
+               class="bg-slate-700 hover:bg-slate-600 p-4 rounded-lg cursor-pointer flex justify-between items-center">
+            <span>${p.name}</span>
+            <span class="text-sm text-gray-400">${p.issue}</span>
+          </div>`;
+        patientList.appendChild(li);
+      });
+    }
+
+    function openPopup(name, age, bp, sugar, hr, issue, ai) {
+      popupName.textContent = name;
+      popupInfo.innerHTML = `
+        <strong>Age:</strong> ${age}<br>
+        <strong>BP:</strong> ${bp}<br>
+        <strong>Sugar:</strong> ${sugar}<br>
+        <strong>Heart Rate:</strong> ${hr} bpm<br>
+        <strong>Condition:</strong> ${issue}`;
+      popupAI.textContent = `🧠 AI Summary: ${ai}`;
+      popup.classList.remove("hidden");
+    }
+
+    function closePopup() {
+      popup.classList.add("hidden");
+    }
+
+    function logout() {
+      localStorage.removeItem("username");
+      window.location.href = "index.html";
+    }
+
+    window.onload = loadDoctorData;
+  </script>
+</body>
+</html>
